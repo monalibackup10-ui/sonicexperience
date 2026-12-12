@@ -149,6 +149,9 @@ export const siteContent = {
     eyebrow: 'See it live',
     title: 'Our setups, in motion.',
     items: [
+      { src: media('video/setup-6.mp4'), poster: media('video/setup-6.webp'), caption: 'Concert stage: LED wall, beams & smoke' },
+      { src: media('video/setup-7.mp4'), poster: media('video/setup-7.webp'), caption: 'Flame FX & line-array stage' },
+      { src: media('video/setup-8.mp4'), poster: media('video/setup-8.webp'), caption: 'CO2 jets over the LED wall' },
       { src: media('video/setup-1.mp4'), poster: media('video/setup-1.webp'), caption: 'Cold pyro & sparkler stage' },
       { src: media('video/setup-2.mp4'), poster: media('video/setup-2.webp'), caption: 'Beams, smoke & sparklers' },
       { src: media('video/setup-3.mp4'), poster: media('video/setup-3.webp'), caption: 'Ring lights & moving heads' },
