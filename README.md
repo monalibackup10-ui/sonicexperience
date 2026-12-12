@@ -33,3 +33,8 @@ npm run build    # production build in dist/
 - `LoadingSequence` (opening curtain), `FallbackScene` (CSS-only scene when WebGL is missing or lost).
 
 Performance: device tiers (particle count, pixel ratio, reflections, background rig), `PerformanceMonitor` lowers DPR and turns off reflections when frames drop, rendering pauses off-screen, and three.js loads in a lazy chunk. `prefers-reduced-motion` skips the intro and turns down or removes motion and camera impulses.
+
+## Deploying to GitHub Pages
+
+`.github/workflows/deploy.yml` builds the site and publishes `dist/` on every push to `main`.
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
