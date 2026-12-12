@@ -144,6 +144,19 @@ export const siteContent = {
     ],
   },
 
+  /** short vertical clips from real Sonic Experience event setups (public/media/video) */
+  reels: {
+    eyebrow: 'See it live',
+    title: 'Our setups, in motion.',
+    items: [
+      { src: media('video/setup-1.mp4'), poster: media('video/setup-1.webp'), caption: 'Cold pyro & sparkler stage' },
+      { src: media('video/setup-2.mp4'), poster: media('video/setup-2.webp'), caption: 'Beams, smoke & sparklers' },
+      { src: media('video/setup-3.mp4'), poster: media('video/setup-3.webp'), caption: 'Ring lights & moving heads' },
+      { src: media('video/setup-4.mp4'), poster: media('video/setup-4.webp'), caption: 'Full dance-floor setup' },
+      { src: media('video/setup-5.mp4'), poster: media('video/setup-5.webp'), caption: 'Night-time ring-light canopy' },
+    ],
+  },
+
   reviews: {
     eyebrow: 'Customer Testimonials',
     title: 'What our clients say.',

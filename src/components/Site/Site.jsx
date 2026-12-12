@@ -14,6 +14,7 @@ import ChapterRail from './ChapterRail.jsx'
 import WhatsAppFloat from './WhatsAppFloat.jsx'
 import SoundToggle from './SoundToggle.jsx'
 import { createBassSynth } from '../../audio/bassSynth.js'
+import { MEDIA_SOUND_EVENT } from './sections/Reels.jsx'
 import AboutSection from './sections/AboutSection.jsx'
 import ServicesSection from './sections/ServicesSection.jsx'
 import SetupsSection from './sections/SetupsSection.jsx'
@@ -62,6 +63,14 @@ export default function Site() {
     [engine],
   )
   useEffect(() => () => synth.dispose(), [synth])
+  // a video with its sound on silences the bass synth
+  useEffect(() => {
+    const onMedia = (e) => {
+      if (e.detail >= 0 && synth.enabled) synth.disable()
+    }
+    window.addEventListener(MEDIA_SOUND_EVENT, onMedia)
+    return () => window.removeEventListener(MEDIA_SOUND_EVENT, onMedia)
+  }, [synth])
   // the brand lockup reveals when the hero subwoofer hits the floor
   const [landed, setLanded] = useState(reducedMotion)
   useEffect(() => {

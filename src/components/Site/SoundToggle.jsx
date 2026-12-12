@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { MEDIA_SOUND_EVENT } from './sections/Reels.jsx'
 
 /**
  * Sound on/off pill (bottom-left). Browsers block audio until the visitor
@@ -47,6 +48,8 @@ export default function SoundToggle({ synth, engine, ready }) {
           aria-label={on ? 'Turn sound off' : 'Turn sound on'}
           onClick={() => {
             setHint(false)
+            // turning the beat on mutes any video that has its sound on
+            if (!synth.enabled) window.dispatchEvent(new CustomEvent(MEDIA_SOUND_EVENT, { detail: -1 }))
             synth.toggle()
           }}
           initial={{ opacity: 0, y: 16 }}

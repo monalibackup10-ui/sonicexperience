@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { siteContent, whatsappLink } from '../../../config/siteContent.js'
 import { ArrowIcon, WhatsAppIcon } from '../Icons.jsx'
 import { Reveal } from './Reveal.jsx'
+import Reels from './Reels.jsx'
 
 /** Native horizontal snap gallery with Prev/Next buttons and arrow keys. */
 function Gallery({ photos, title }) {
@@ -130,6 +131,8 @@ export default function SetupsSection() {
             </motion.div>
           </AnimatePresence>
         </Reveal>
+
+        <Reels />
       </div>
     </section>
   )
