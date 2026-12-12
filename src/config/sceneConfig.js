@@ -85,10 +85,32 @@ export const sceneConfig = {
   /* Intro / opening sequence                                            */
   /* ------------------------------------------------------------------ */
   intro: {
-    /** total length of the cinematic opening (seconds) */
-    duration: 2.6,
-    /** delay before the wordmark starts revealing (seconds after first frame) */
-    typographyDelay: 1.35,
+    /** total length of the cinematic opening (seconds) — lighting/particle reveal, camera dolly */
+    duration: 3.6,
+    /** the wordmark reveals this many seconds after the hero sub has landed */
+    typographyDelay: 0.3,
+    /** the beat starts once the rig has landed (seconds) */
+    beatStart: 3.45,
+    /** speaker drop-in choreography (seconds after first frame) */
+    drops: {
+      /** far flown arrays lower in first */
+      bgArrays: 0.15,
+      /** main line arrays lower from the rigging */
+      arrays: 0.35,
+      arraysDuration: 1.7,
+      /** background sub stacks: one cabinet after another */
+      bgStacks: 0.6,
+      bgStackStagger: 0.17,
+      /** toed-in support cabinets */
+      supports: 1.35,
+      supportStagger: 0.16,
+      /** the hero subwoofer slams down */
+      sub: 2.05,
+      subFall: 0.6,
+      /** stage lights power on, one fixture after another */
+      lights: 2.8,
+      lightStagger: 0.07,
+    },
   },
 
   /* ------------------------------------------------------------------ */
@@ -164,6 +186,7 @@ export function getLayout(aspect) {
           { position: [8.6, 5.6, -11], rotationY: -0.38, cabinets: 9, scale: 1.1 },
         ],
       },
+      stage: { trussY: 6.3, trussZ: -3.4, span: 16.5, towers: 8, overhead: [-5.8, -3.5, -1.2, 1.2, 3.5, 5.8], floor: [[-3.4, -3.6], [3.4, -3.6], [-7.3, -7], [7.3, -7]] },
       particleBounds: { center: [0, 1.2, -1.5], half: [9, 4.2, 6.5] },
     }
   }
@@ -193,6 +216,7 @@ export function getLayout(aspect) {
           { position: [7, 5.6, -11], rotationY: -0.38, cabinets: 9, scale: 1.1 },
         ],
       },
+      stage: { trussY: 6.6, trussZ: -3.4, span: 12.5, towers: 6.2, overhead: [-4.4, -2.2, 0, 2.2, 4.4], floor: [[-2.9, -3.6], [2.9, -3.6], [-5.6, -7.4], [5.6, -7.4]] },
       particleBounds: { center: [0, 1.2, -1.5], half: [7, 5, 6] },
     }
   }
@@ -215,7 +239,8 @@ export function getLayout(aspect) {
       ],
       arrays: [],
     },
-    particleBounds: { center: [0, 1.6, -1.5], half: [4.2, 6.5, 5.5] },
+    stage: { trussY: 8.8, trussZ: -3.6, span: 8, towers: 0, overhead: [-2.7, -0.9, 0.9, 2.7], floor: [[-1.7, -3.4], [1.7, -3.4]] },
+      particleBounds: { center: [0, 1.6, -1.5], half: [4.2, 6.5, 5.5] },
   }
 }
 

@@ -17,6 +17,8 @@ npm run build    # production build in dist/
 | `src/config/siteContent.js` | **All website content**: business details (owner, phone, **WhatsApp number**, address, Maps, Instagram), About Us, services, event setup packages, Google reviews, contact form options |
 | `src/config/brandConfig.js` | Brand colours (from the logo: blue primary, warm secondary), logo colourway (`variant`), font |
 | `src/config/sceneConfig.js` | Bass engine (BPM, cone travel, impulse, decay, song sections), particles, waves, camera, intro timing, quality tiers, responsive layouts, scroll camera path (`getCameraPath`) |
+| `sceneConfig.intro.drops` | Opening choreography: when each speaker drops / lowers in, when the hero sub lands, when the stage lights power on, when the beat starts |
+| `src/audio/bassSynth.js` | The Web Audio bass synth (kick, sub-bass, hats, claps, riser, drop boom, landing thuds) |
 | `src/components/Hero/brand/logoGeometry.js` | Vector rebuild of the logo (emblem stripes + "sonic" wordmark) |
 
 ## Architecture
@@ -28,7 +30,9 @@ npm run build    # production build in dist/
 - `hooks/useBassSimulation.js` — framework-free bass engine (step sequencer → damped cone spring, kick/drop/impact envelopes, wave ring buffer). Delta-time based; read inside `useFrame`, never triggers React renders.
 - `components/Hero/speakerKit.js` — procedural geometry and materials, built once per quality tier. Static cabinet parts are merged per material; only surrounds, cones and dust caps are separate animated meshes.
 - `SpeakerCone`, `Cabinet`, `LineArray`, `Subwoofer`, `SpeakerSystem` — the rig.
-- `ParticleField` (GPU `THREE.Points` shader), `SoundWaves` (shader rings), `Lighting`, `Atmosphere`, `CameraController`.
+- `ParticleField` (GPU `THREE.Points` shader; dust swirls around the cursor ray, a soft light follows the cursor), `SoundWaves` (shader rings), `Lighting`, `Atmosphere`, `CameraController`.
+- `DropIn` (opening drop / rigging-lower animation, reports landings), `LandingDust` (floor dust bursts), `StageRig` (truss + moving-head disco lights whose show follows the song sections).
+- `audio/bassSynth.js` + `Site/SoundToggle` — synthesised bass track driven by the same engine events as the visuals (sound starts off; browsers require a click).
 - `BrandTypography` + `brand/SonicLogo` — DOM logo lockup with draw-on reveal; its halo follows the bass through a CSS variable.
 - `LoadingSequence` (opening curtain), `FallbackScene` (CSS-only scene when WebGL is missing or lost).
 

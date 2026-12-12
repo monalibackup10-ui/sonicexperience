@@ -13,7 +13,8 @@ const ease = (t) => t * t * (3 - 2 * t)
  *    (one keyframe per website chapter, dwelling at each keyframe)
  *  - damped parallax toward the pointer (never 1:1)
  *  - slow Lissajous drift when idle or on touch devices
- *  - restrained bass impulse: a push-in on hits, a tiny smoothed tremor on drops
+ *  - restrained bass impulse: a push-in on hits, a tiny smoothed tremor on drops,
+ *    and a heavier jolt when a speaker lands during the opening
  *  - opening dolly that settles in during the intro
  */
 export default function CameraController({ layout, pointer, parallax, scroll, reducedMotion }) {
@@ -78,8 +79,10 @@ export default function CameraController({ layout, pointer, parallax, scroll, re
     // ---- bass impulse (disabled for reduced motion) -------------------
     const impulse = reducedMotion ? 0 : engine.impact * cfg.impulse
     const tremor = reducedMotion ? 0 : engine.drop * cfg.shake
-    shake.current.x = damp(shake.current.x, Math.sin(t * 31) * tremor, 18, delta)
-    shake.current.y = damp(shake.current.y, Math.cos(t * 27) * tremor, 18, delta)
+    // speaker landings: a short, heavy jolt (mostly vertical)
+    const jolt = reducedMotion ? 0 : engine.shock * engine.shock * 0.16
+    shake.current.x = damp(shake.current.x, Math.sin(t * 31) * tremor + Math.sin(t * 43) * jolt * 0.5, 18, delta)
+    shake.current.y = damp(shake.current.y, Math.cos(t * 27) * tremor + Math.cos(t * 51) * jolt - jolt * 0.4, 22, delta)
 
     // ---- opening dolly ------------------------------------------------
     const introEase = 1 - Math.pow(1 - engine.intro, 3)

@@ -13,6 +13,8 @@ import { sceneConfig } from '../config/sceneConfig.js'
  */
 
 export const WAVE_SLOTS = 6
+/** simultaneous speaker landings tracked for the dust-burst shader */
+export const LAND_SLOTS = 4
 
 const TAU = Math.PI * 2
 const smoothstep = (a, b, x) => {
@@ -36,6 +38,8 @@ export function createBassEngine(options = {}) {
   const cfg = { ...sceneConfig.bass, ...options.bass }
   const introDuration = options.introDuration ?? sceneConfig.intro.duration
   const reducedMotion = !!options.reducedMotion
+  /** seconds after start when the beat kicks in (after the rig has landed) */
+  const beatStart = reducedMotion ? 0.3 : options.beatStart ?? sceneConfig.intro.beatStart
   const rand = mulberry32(options.seed ?? 1337)
 
   const engine = {
@@ -60,6 +64,8 @@ export function createBassEngine(options = {}) {
     drop: 0,
     /** camera impulse envelope 0…1 */
     impact: 0,
+    /** heavy landing shock (camera shake) 0…1 */
+    shock: 0,
     /** overall energy for lighting 0…1 */
     energy: 0,
     /** smoothed section intensity 0…1 */
@@ -67,6 +73,20 @@ export function createBassEngine(options = {}) {
     /** master gain (ramps up during the intro) */
     gain: reducedMotion ? 1 : 0,
     section: cfg.sections[0].name,
+    /** sequencer position (valid once the beat runs) */
+    bar: 0,
+    barInSection: 0,
+    sectionBars: 4,
+    stepInBar: 0,
+    beatStart,
+    /** true once the sequencer is playing */
+    playing: false,
+
+    /** landing ring buffer (speaker drops): time, position + footprint radius, strength */
+    landTimes: new Float32Array(LAND_SLOTS).fill(-100),
+    landPos: new Float32Array(LAND_SLOTS * 4),
+    landStrengths: new Float32Array(LAND_SLOTS),
+    landCount: 0,
 
     /** wave ring buffer for shaders: start time and strength of the last pulses */
     waveTimes: new Float32Array(WAVE_SLOTS).fill(-100),
@@ -85,6 +105,12 @@ export function createBassEngine(options = {}) {
     _targetIntensity: cfg.sections[0].intensity,
     _scheduled: [],
     _listeners: new Set(),
+    _events: new Set(),
+  }
+
+  /** discrete musical events for the audio synth: ('hit'|'step'|'section'|'land', ...args) */
+  function emit(type, a, b, c, d) {
+    if (engine._events.size) engine._events.forEach((fn) => fn(type, a, b, c, d))
   }
 
   const motionScale = reducedMotion ? 0.35 : 1
@@ -110,6 +136,7 @@ export function createBassEngine(options = {}) {
     } else if (s > 0.42) {
       emitWave(s, false)
     }
+    emit('hit', s, heavy, engine.section)
   }
 
   function enterSection(index, bar) {
@@ -120,6 +147,8 @@ export function createBassEngine(options = {}) {
     engine._sectionBars = minBars + Math.floor(rand() * (maxBars - minBars + 1))
     engine._targetIntensity = sec.intensity
     engine.section = sec.name
+    engine.sectionBars = engine._sectionBars
+    if (engine.playing) emit('section', sec.name, engine._sectionBars)
   }
 
   // Pattern generators — return [strength, heavy] or null for each 16th step.
@@ -157,6 +186,10 @@ export function createBassEngine(options = {}) {
       enterSection(engine._sectionIndex + 1, bar)
     }
     const sec = cfg.sections[engine._sectionIndex]
+    engine.bar = bar
+    engine.stepInBar = stepInBar
+    engine.barInSection = bar - engine._sectionStartBar
+    emit('step', stepInBar, engine.barInSection, sec.name, bar)
     const res = patterns[sec.pattern]?.(stepInBar, bar - engine._sectionStartBar, engine._sectionBars)
     if (res) hit(res[0], res[1])
   }
@@ -171,10 +204,14 @@ export function createBassEngine(options = {}) {
     if (engine.intro < 1) engine.intro = Math.min(1, engine.intro + dt / introDuration)
     engine.gain = reducedMotion ? 1 : smoothstep(0.42, 0.95, engine.intro)
 
-    // Sequencer — only once the cones are alive. Handle multiple steps per frame.
-    if (engine.intro > 0.55) {
-      const step = Math.floor(((engine.time * cfg.bpm) / 60) * 4)
-      if (engine._step < 0) engine._step = step - 1
+    // Sequencer — starts once the rig has landed. Handle multiple steps per frame.
+    if (engine.time >= beatStart) {
+      const step = Math.floor((((engine.time - beatStart) * cfg.bpm) / 60) * 4)
+      if (engine._step < 0) {
+        engine._step = step - 1
+        engine.playing = true
+        emit('section', engine.section, engine._sectionBars)
+      }
       while (engine._step < step) {
         engine._step++
         onStep(engine._step)
@@ -207,6 +244,7 @@ export function createBassEngine(options = {}) {
     engine.kick *= Math.exp(-cfg.kickDecay * dt)
     engine.drop *= Math.exp(-cfg.dropDecay * dt)
     engine.impact *= Math.exp(-cfg.impactDecay * dt)
+    engine.shock *= Math.exp(-4.2 * dt)
     engine.intensity += (engine._targetIntensity - engine.intensity) * (1 - Math.exp(-cfg.intensityEase * dt))
 
     const t = engine.time
@@ -235,6 +273,32 @@ export function createBassEngine(options = {}) {
   engine.subscribe = (fn) => {
     engine._listeners.add(fn)
     return () => engine._listeners.delete(fn)
+  }
+  /** listen to discrete musical events (used by the Web Audio synth) */
+  engine.onEvent = (fn) => {
+    engine._events.add(fn)
+    return () => engine._events.delete(fn)
+  }
+  /**
+   * A speaker hit the floor: camera shock, dust burst at (x, y, z) with the
+   * given footprint radius, and — for heavy landings — a cone slam + waves.
+   */
+  engine.land = (strength, x = 0, y = 0, z = 0, radius = 1) => {
+    const slot = engine.landCount % LAND_SLOTS
+    engine.landTimes[slot] = engine.time
+    engine.landPos.set([x, y, z, radius], slot * 4)
+    engine.landStrengths[slot] = strength
+    engine.landCount++
+    engine.shock = Math.max(engine.shock, strength)
+    engine.impact = Math.max(engine.impact, strength * 0.8)
+    if (strength > 0.8) {
+      engine._vel -= strength * cfg.coneImpulse * 0.8
+      engine.drop = Math.max(engine.drop, 0.8)
+      cfg.heavyWaveDelays.forEach((d, i) => {
+        engine._scheduled.push({ at: engine.time + d, strength: strength * (1 - i * 0.2), heavy: true })
+      })
+    }
+    emit('land', strength)
   }
 
   enterSection(0, 0)

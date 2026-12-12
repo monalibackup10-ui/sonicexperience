@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, MeshReflectorMaterial, PerformanceMonitor } from '@react-three/drei'
 import { BassContext } from '../../hooks/useBassSimulation.js'
@@ -11,6 +11,9 @@ import SoundWaves from './SoundWaves.jsx'
 import Lighting from './Lighting.jsx'
 import Atmosphere from './Atmosphere.jsx'
 import CameraController from './CameraController.jsx'
+import StageRig from './StageRig.jsx'
+import LandingDust from './LandingDust.jsx'
+import { sceneConfig } from '../../config/sceneConfig.js'
 
 /** Fires once the first frames have rendered (shaders compiled), then starts the engine. */
 function ReadySignal({ engine, onReady }) {
@@ -26,6 +29,31 @@ function ReadySignal({ engine, onReady }) {
     }
   })
   return null
+}
+
+/**
+ * Contact shadows are baked once (frames=1) — so wait until the rig has landed.
+ */
+function LateShadows({ engine, floorY, reducedMotion }) {
+  const d = sceneConfig.intro.drops
+  const settle = reducedMotion ? 0 : d.sub + d.subFall + 0.5
+  const [show, setShow] = useState(false)
+  useFrame(() => {
+    if (!show && engine.running && engine.time >= settle) setShow(true)
+  })
+  if (!show) return null
+  return (
+    <ContactShadows
+      position={[0, floorY + 0.005, 0]}
+      scale={16}
+      blur={2.4}
+      far={3}
+      opacity={0.75}
+      resolution={512}
+      frames={1}
+      color="#000000"
+    />
+  )
 }
 
 function Floor({ y, reflections }) {
@@ -86,20 +114,11 @@ export default function AudioScene({ engine, quality, tier, pointer, scroll, red
       <Lighting origin={origin} focus={focus} scroll={scroll} reducedMotion={reducedMotion} />
       <Atmosphere showStreaks={tier !== 'low'} scroll={scroll} reducedMotion={reducedMotion} />
 
-      <SpeakerSystem layout={layout} quality={quality} />
+      <StageRig layout={layout} tier={tier} scroll={scroll} reducedMotion={reducedMotion} />
+      <SpeakerSystem layout={layout} quality={quality} pointer={pointer} reducedMotion={reducedMotion} />
       <Floor y={layout.floorY} reflections={reflections} />
-      {tier !== 'low' && (
-        <ContactShadows
-          position={[0, layout.floorY + 0.005, 0]}
-          scale={16}
-          blur={2.4}
-          far={3}
-          opacity={0.75}
-          resolution={512}
-          frames={1}
-          color="#000000"
-        />
-      )}
+      {tier !== 'low' && <LateShadows engine={engine} floorY={layout.floorY} reducedMotion={reducedMotion} />}
+      <LandingDust count={tier === 'low' ? 400 : 900} />
 
       <SoundWaves origin={origin} floorY={layout.floorY} subScale={layout.sub.scale} reducedMotion={reducedMotion} />
       <ParticleField layout={layout} origin={origin} quality={quality} pointer={pointer} reducedMotion={reducedMotion} />

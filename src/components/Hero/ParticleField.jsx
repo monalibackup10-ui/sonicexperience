@@ -15,6 +15,7 @@ import { sceneConfig } from '../../config/sceneConfig.js'
  *  - radial push away from the subwoofer on kicks
  *  - displacement + glow when an expanding sound-wave front passes through
  *  - a share of particles orbit the subwoofer axis in circular wave paths
+ *  - particles near the pointer ray are pushed aside and swirl around it
  */
 
 const vertexShader = /* glsl */ `
@@ -36,6 +37,9 @@ const vertexShader = /* glsl */ `
   uniform vec3 uHalf;
   uniform float uNear;
   uniform float uFar;
+  uniform vec3 uRayO;
+  uniform vec3 uRayD;
+  uniform float uPointer;
 
   attribute vec4 aSeed;
   attribute float aType;
@@ -89,6 +93,21 @@ const vertexShader = /* glsl */ `
       fade *= fade;
       p += dir * band * fade * uWaveS[i] * uResponse * 0.42;
       glow += band * fade * uWaveS[i];
+    }
+
+    // pointer: push away from the camera→cursor ray and swirl around it
+    if (uPointer > 0.001) {
+      vec3 w = p - uRayO;
+      float along = dot(w, uRayD);
+      vec3 off = w - uRayD * along;
+      float dd = length(off);
+      float R = 0.75 + along * 0.05;
+      float f = exp(-(dd * dd) / (R * R)) * uPointer * step(0.0, along);
+      vec3 nrm = off / max(dd, 0.001);
+      vec3 tang = cross(uRayD, nrm);
+      float spin = sin(t * 2.4 + aSeed.w * 6.2831) * 0.5 + 0.6;
+      p += nrm * f * R * 0.85 + tang * f * R * spin * 0.9;
+      glow += f * 0.55;
     }
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -201,6 +220,9 @@ function useParticleLayer({ count, bounds, origin, foreground }) {
         uDust: { value: new THREE.Color(c.dust) },
         uAccent: { value: new THREE.Color(c.accent) },
         uWarm: { value: new THREE.Color(c.warm) },
+        uRayO: { value: new THREE.Vector3() },
+        uRayD: { value: new THREE.Vector3(0, 0, -1) },
+        uPointer: { value: 0 },
       },
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -216,9 +238,16 @@ function useParticleLayer({ count, bounds, origin, foreground }) {
   return { geometry, material }
 }
 
+const ndc = new THREE.Vector2()
+const raycaster = new THREE.Raycaster()
+const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
+const hit = new THREE.Vector3()
+
 export default function ParticleField({ layout, origin, quality, pointer, reducedMotion }) {
   const engine = useBassSimulation()
   const fgGroup = useRef()
+  const cursorLight = useRef()
+  const pointerAmt = useRef(0)
   const main = useParticleLayer({ count: quality.particles, bounds: layout.particleBounds, origin, foreground: false })
   const fg = useParticleLayer({
     count: quality.foregroundParticles,
@@ -228,6 +257,22 @@ export default function ParticleField({ layout, origin, quality, pointer, reduce
   })
 
   useFrame((state, delta) => {
+    // ---- pointer ray (world space) ------------------------------------
+    const pt = pointer?.current
+    const now = performance.now() / 1000
+    const live = pt && pt.active && now - pt.lastMove < 2.2 && !reducedMotion
+    pointerAmt.current = THREE.MathUtils.damp(pointerAmt.current, live ? 1 : 0, live ? 5 : 1.5, delta)
+    if (pt) {
+      ndc.set(pt.x, pt.y)
+      raycaster.setFromCamera(ndc, state.camera)
+    }
+    const light = cursorLight.current
+    if (light) {
+      plane.constant = -(origin[2] + 0.9)
+      if (raycaster.ray.intersectPlane(plane, hit)) light.position.lerp(hit, 1 - Math.exp(-10 * delta))
+      light.intensity = pointerAmt.current * engine.intro * (3.2 + Math.min(engine.kick, 1) * 2)
+    }
+
     const intro = engine.intro
     const opacity = THREE.MathUtils.smoothstep(intro, 0.28, 0.8)
     const motion = reducedMotion ? 0.3 : 1
@@ -242,6 +287,9 @@ export default function ParticleField({ layout, origin, quality, pointer, reduce
       u.uPixelRatio.value = state.gl.getPixelRatio()
       u.uWaveT.value.set(engine.waveTimes)
       for (let i = 0; i < WAVE_SLOTS; i++) u.uWaveS.value[i] = engine.waveStrengths[i] * motion
+      u.uRayO.value.copy(raycaster.ray.origin)
+      u.uRayD.value.copy(raycaster.ray.direction)
+      u.uPointer.value = pointerAmt.current * (layer === fg ? 0.6 : 1)
     }
     // foreground layer drifts against the pointer for extra parallax depth
     if (fgGroup.current && pointer) {
@@ -255,6 +303,8 @@ export default function ParticleField({ layout, origin, quality, pointer, reduce
   return (
     <>
       <points geometry={main.geometry} material={main.material} frustumCulled={false} />
+      {/* soft light that follows the cursor across the speakers */}
+      <pointLight ref={cursorLight} color={brandConfig.colors.accentLight} distance={5.5} decay={2} intensity={0} />
       <group ref={fgGroup}>
         <points geometry={fg.geometry} material={fg.material} frustumCulled={false} renderOrder={2} />
       </group>
