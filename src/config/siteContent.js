@@ -89,14 +89,6 @@ export const siteContent = {
         lead: 'High-strength truss systems for safe, stable rigging — designed for professional stage setups.',
         text: 'Strong structure. Flawless support. Built to hold the entire experience.',
       },
-      {
-        id: 'dj',
-        title: 'DJ & Mini DJ on Wheels',
-        image: media('haldi-2.webp'),
-        photo: true,
-        lead: 'Skilled DJs and mobile DJ setups that bring the music wherever the celebration goes.',
-        text: 'Mesmerizing performances that set the tone for unforgettable celebrations.',
-      },
     ],
   },
 
