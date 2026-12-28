@@ -39,13 +39,13 @@ export const siteContent = {
     title: ['Nagpur’s sound', '& light experience.'],
     body: [
       'Sonic Experience is a premier DJ, sound and lighting service in Nagpur, Maharashtra. We provide sound and light rentals, sound equipment rentals and complete event sound and lighting packages.',
-      'Our fleet of mini DJs on wheels and Baraats on wheels keeps the celebration moving, and our skilled DJs set the tone for nights people remember.',
+      'Our Baraats on wheels keep the celebration moving, and our skilled DJs set the tone for nights people remember.',
     ],
     highlights: [
       { title: 'DJ Services', text: 'Skilled DJs who read the crowd and keep the floor full.' },
       { title: 'Sound & Light Rentals', text: 'Professional sound, lighting and stage equipment for hire.' },
       { title: 'Event Packages', text: 'Complete sound and lighting packages for every function.' },
-      { title: 'DJs & Baraats on Wheels', text: 'Mobile setups that bring the party to the procession.' },
+      { title: 'Baraats on Wheels', text: 'Mobile setups that bring the party to the procession.' },
     ],
   },
 
