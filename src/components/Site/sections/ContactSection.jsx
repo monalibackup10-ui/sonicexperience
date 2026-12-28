@@ -160,7 +160,7 @@ export default function ContactSection() {
         <span>
           {business.address.join(' ')} · {business.phoneDisplay}
         </span>
-        <span>Owner: {business.owner}</span>
+        <span>{business.owner}</span>
         <span>
           © {new Date().getFullYear()} {brandConfig.name}. All rights reserved.
         </span>

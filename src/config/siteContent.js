@@ -7,7 +7,7 @@ const media = (file) => `${import.meta.env.BASE_URL}media/${file}`
 
 export const business = {
   name: 'Sonic Experience',
-  owner: 'Aatish Gaur',
+  owner: 'Aatish Gour',
   city: 'Nagpur, Maharashtra',
   phoneDisplay: '+91 95454 70030',
   phoneHref: 'tel:+919545470030',
