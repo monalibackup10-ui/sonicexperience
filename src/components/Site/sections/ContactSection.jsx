@@ -164,6 +164,7 @@ export default function ContactSection() {
         <span>
           © {new Date().getFullYear()} {brandConfig.name}. All rights reserved.
         </span>
+        <span className="se-footer__credit">Website by Monali</span>
       </footer>
     </section>
   )
