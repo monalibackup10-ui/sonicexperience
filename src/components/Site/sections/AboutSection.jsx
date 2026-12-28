@@ -3,10 +3,6 @@ import { Chapter, Reveal } from './Reveal.jsx'
 
 export default function AboutSection() {
   const c = siteContent.about
-  const initials = c.owner.name
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
   return (
     <Chapter id="about" side="left" label="About us">
       <Reveal as="p" className="se-eyebrow">{c.eyebrow}</Reveal>
@@ -21,13 +17,6 @@ export default function AboutSection() {
           {p}
         </Reveal>
       ))}
-      <Reveal className="se-owner" delay={0.3}>
-        <span className="se-owner__avatar" aria-hidden="true">{initials}</span>
-        <span>
-          <strong>{c.owner.name}</strong>
-          <small>{c.owner.role}</small>
-        </span>
-      </Reveal>
       <ul className="se-highlights">
         {c.highlights.map((h, i) => (
           <Reveal as="li" key={h.title} delay={0.34 + i * 0.07}>

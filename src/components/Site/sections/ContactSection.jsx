@@ -145,9 +145,6 @@ export default function ContactSection() {
               </div>
             </li>
           </Reveal>
-          <Reveal as="p" className="se-contact__owner" delay={0.28}>
-            Owner: <strong>{business.owner}</strong>
-          </Reveal>
         </div>
 
         <Reveal className="se-contact__form" delay={0.12} y={40}>

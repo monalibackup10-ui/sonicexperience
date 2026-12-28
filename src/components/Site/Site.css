@@ -448,17 +448,6 @@ html.se-menu-open {
 }
 
 /* About — owner card + highlights */
-.se-owner {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  margin: 14px 0 30px;
-  padding: 10px 22px 10px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(10, 18, 30, 0.6);
-}
-.se-owner__avatar,
 .se-review__avatar {
   display: grid;
   place-items: center;
@@ -471,13 +460,11 @@ html.se-menu-open {
   letter-spacing: 0.04em;
   background: linear-gradient(135deg, var(--se-accent-light), var(--se-accent) 55%, var(--se-accent-deep));
 }
-.se-owner strong,
 .se-review figcaption strong {
   display: block;
   font-weight: 600;
   font-size: 1rem;
 }
-.se-owner small,
 .se-review figcaption small {
   display: block;
   color: var(--se-text-dim);
@@ -987,7 +974,7 @@ html.se-menu-open {
 }
 .se-contact__list {
   list-style: none;
-  margin: 0 0 24px;
+  margin: 0;
   padding: 0;
   display: grid;
   gap: 18px;
@@ -1023,14 +1010,6 @@ html.se-menu-open {
 }
 .se-contact__list a:hover {
   color: var(--se-accent-light);
-}
-.se-contact__owner {
-  margin: 0;
-  color: var(--se-text-dim);
-}
-.se-contact__owner strong {
-  color: var(--se-text);
-  font-weight: 600;
 }
 .se-form {
   display: grid;
